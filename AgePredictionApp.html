@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Age Prediction App</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body {
+  background: linear-gradient(270deg, #8B5CF6, #F472B6);
+  background-size: 200% 200%;
+  animation: gradientBG 4s ease infinite alternate;
+}
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+#predictBtn {
+  background: linear-gradient(90deg, #8B5CF6, #F472B6);
+  background-size: 200% 200%;
+  color: white;
+  transition: background-position 0.4s ease, opacity 0.2s ease;
+}
+#predictBtn:hover { background-position: 100% 50%; }
+#predictBtn:active { opacity: 0.8; }
+.typing { white-space: pre-wrap; overflow-wrap: break-word; display: inline-block; border-right: 2px solid white; }
+</style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+  <div class="bg-white/80 backdrop-blur-md shadow-lg rounded-2xl p-8 inline-block min-w-[200px] text-center">
+    <h1 class="text-2xl font-bold mb-6 text-gray-800">Age Prediction</h1>
+    <input id="nameInput" type="text" placeholder="Enter a name"
+      class="w-full p-3 mb-4 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition-all" />
+    <button id="predictBtn" class="w-full p-3 rounded-lg font-semibold transition-all">Predict Age</button>
+    <div id="result" class="mt-6 text-gray-800 text-lg font-medium"></div>
+  </div>
+
+  <script>
+    const btn = document.getElementById("predictBtn");
+    const input = document.getElementById("nameInput");
+    const result = document.getElementById("result");
+
+    function typeText(element, text, speed = 30) {
+      element.textContent = "";
+      let i = 0;
+      const interval = setInterval(() => {
+        element.textContent += text[i];
+        i++;
+        if (i >= text.length) clearInterval(interval);
+      }, speed);
+    }
+
+    btn.addEventListener("click", function() {
+      const name = input.value.trim();
+      if (!name) {
+        result.textContent = "Please enter a name.";
+        return;
+      }
+
+      result.textContent = "Loading...";
+
+      fetch("https://api.agify.io/?name=" + encodeURIComponent(name))
+        .then(res => res.json())
+        .then(data => {
+          const ageText = data.age !== null ? data.age : "Unknown";
+          const text = data.name + " is predicted to be " + ageText + " years old.";
+          typeText(result, text, 30);
+        })
+        .catch(() => {
+          result.textContent = "Error fetching data.";
+        });
+    });
+  </script>
+</body>
+</html>

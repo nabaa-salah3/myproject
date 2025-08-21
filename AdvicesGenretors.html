@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script> 
+  <title>Advice Generator</title>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          keyframes: {
+            rotBGimg: {
+              '0%': { transform: 'rotate(0deg)' },
+              '100%': { transform: 'rotate(360deg)' },
+            },
+            glowing: {
+              '0%': { backgroundPosition: '0 0' },
+              '50%': { backgroundPosition: '400% 0' },
+              '100%': { backgroundPosition: '0 0' },
+            },
+            starMove: {
+              '0%': { transform: 'translate(0,0)' },
+              '50%': { transform: 'translate(var(--x,0px), var(--y,0px))' },
+              '100%': { transform: 'translate(0,0)' },
+            },
+          },
+          animation: {
+            rotBGimg: 'rotBGimg 3s linear infinite',
+            glowing: 'glowing 20s linear infinite',
+            starMove: 'starMove var(--d,4s) linear infinite alternate',
+          },
+        },
+      },
+    }
+  </script>
+</head>
+<body class="flex items-center justify-center h-screen relative overflow-hidden bg-[radial-gradient(ellipse_at_top,_#0B1B33_0%,_#07182E_70%)]">
+
+  <div id="stars-container" class="absolute inset-0 -z-10"></div>
+
+  <div class="relative flex flex-col items-center w-[350px] h-[400px] bg-[#07182E] rounded-[30px] overflow-hidden p-6 z-10">
+    
+    <div class="absolute w-[150px] h-[130%] bg-gradient-to-b from-[#00B7FF] to-[#FF30FF] animate-rotBGimg transition-all duration-200 z-0"></div>
+    <div class="absolute inset-[10px] bg-[#07182E] rounded-[20px] z-0"></div>
+
+    <h2 class="relative z-10 text-white text-[2.5em] font-bold mt-2">Advice</h2>
+    <p id="advice-text" class="relative z-10 text-white text-center text-[1.3em] mt-4 px-6 max-h-[200px] overflow-y-auto">
+      💡 Click the button to get advice! 💡
+    </p>
+    <div class="flex-grow"></div>
+
+    <button id="advice-btn" 
+      class="relative z-10 cursor-pointer text-white font-normal px-[50px] py-[18px] rounded-[16px] mb-4
+      before:content-[''] before:absolute before:inset-0 before:-z-10 before:rounded-[12px] 
+      before:bg-gradient-to-r before:from-[#00B7FF] before:to-[#FF30FF] before:bg-[length:600%_600%] 
+      before:blur-[8px] before:opacity-100 before:animate-glowing before:transition-opacity before:duration-300
+      after:content-[''] after:absolute after:inset-0 after:-z-10 after:rounded-[12px] after:bg-[#333] 
+      active:after:bg-transparent active:text-[#333] active:font-bold">
+      Give me advice
+    </button>
+
+  </div>
+
+  <script>
+    const btn = document.getElementById('advice-btn');
+    const adviceText = document.getElementById('advice-text');
+
+    btn.addEventListener('click', async () => {
+      try {
+        adviceText.textContent = "💫 Loading... 💫";
+        const res = await fetch('https://api.adviceslip.com/advice?' + new Date().getTime());
+        const data = await res.json();
+        adviceText.textContent = "\u{1F4A1} " + data.slip.advice + " \u{1F4A1}";
+      } catch (err) {
+        adviceText.textContent = "\u26A0\uFE0F Failed to fetch advice. Try again. \u26A0\uFE0F";
+        console.error(err);
+      }
+    });
+
+    const starsContainer = document.getElementById('stars-container');
+    for (let i = 0; i < 80; i++) {
+      const star = document.createElement('div');
+      star.className = 'absolute w-[2px] h-[2px] rounded-full bg-white opacity-70 animate-starMove';
+      star.style.top = Math.random() * window.innerHeight + 'px';
+      star.style.left = Math.random() * window.innerWidth + 'px';
+      star.style.setProperty('--x', (Math.random() * 20 - 10) + 'px');
+      star.style.setProperty('--y', (Math.random() * 20 - 10) + 'px');
+      star.style.setProperty('--d', (2 + Math.random() * 2) + 's');
+      starsContainer.appendChild(star);
+    }
+  </script>
+
+</body>
+</html>
